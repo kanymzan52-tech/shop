@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Литературный уголок{% endblock %}</title>
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Подключаем наш CSS файл -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Контейнер во всю ширину экрана -->
+    <div class="site-wrapper container-fluid">
+
+        <!-- Бордовая шапка -->
+        <header class="custom-header">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+                <!-- Логотип -->
+                <a class="text-decoration-none text-white fw-bold d-flex align-items-center gap-2" href="{% url 'index' %}">
+                    <i class="bi bi-book-half fs-4"></i>
+                    <span class="text-uppercase" style="letter-spacing: 0.5px;">Литературный уголок</span>
+                </a>
+
+                <!-- Верхняя навигация -->
+                <nav class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'index' %}" class="custom-nav-link fw-medium">Главная</a>
+                    {% for cat in categories %}
+                        <a href="{% url 'category_detail' cat.slug %}" class="custom-nav-link">{{ cat.name }}</a>
+                    {% endfor %}
+                </nav>
+
+                <!-- Кнопки: Избранное и Корзина (со счётчиками) -->
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- Избранное со счётчиком -->
+                    <a href="{% url 'favorites_list' %}" class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm position-relative" style="width: 38px; height: 38px;" title="Избранное">
+                        <i class="bi bi-heart-fill text-danger fs-6"></i>
+                        <span id="favorite-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light {% if favorites_count == 0 %}d-none{% endif %}" style="font-size: 0.65rem;">
+                            {{ favorites_count }}
+                        </span>
+                    </a>
+
+                    <!-- Корзина со счётчиком -->
+                    <a href="{% url 'cart_detail' %}" class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm position-relative" style="width: 38px; height: 38px;" title="Корзина">
+                        <i class="bi bi-cart-fill fs-6" style="color: #3b1717;"></i>
+                        <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light {% if cart_count == 0 %}d-none{% endif %}" style="font-size: 0.65rem;">
+                            {{ cart_count }}
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Баннер и форма поиска -->
+            <div class="text-center mt-4">
+                <h2 class="fs-5 fw-bold text-white mb-3">Найдите нужную книгу прямо сейчас!</h2>
+                <form action="{% url 'index' %}" method="get" class="d-flex bg-white rounded-pill p-1 mx-auto shadow-sm" style="max-width: 500px;">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0 text-muted ps-3">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="q" class="form-control border-0 shadow-none bg-transparent" placeholder="Поиск книги..." value="{{ request.GET.q|default:'' }}">
+                        <button type="submit" class="btn search-btn">НАЙТИ КНИГИ</button>
+                    </div>
+                </form>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Подвал сайта (Футер) -->
+        <footer class="border-top border-secondary border-opacity-25 pt-4 mt-5">
+            <div class="row g-3 small" style="color: #e2c0be;">
+                <div class="col-6 col-md-4">
+                    <h6 class="text-white text-uppercase fw-bold fs-7">Категории</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
+                        {% for cat in categories %}
+                            <li><a href="{% url 'category_detail' cat.slug %}" class="custom-nav-link">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h6 class="text-white text-uppercase fw-bold fs-7">Навигация</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
+                        <li><a href="{% url 'index' %}" class="custom-nav-link">Главная</a></li>
+                        <li><a href="{% url 'cart_detail' %}" class="custom-nav-link">Корзина</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-4 text-md-end">
+                    <p class="mb-1 text-white fw-bold">Литературный уголок</p>
+                    <div class="d-flex gap-3 justify-content-md-end fs-5 text-white">
+                        <i class="bi bi-instagram"></i>
+                        <i class="bi bi-telegram"></i>
+                        <i class="bi bi-youtube"></i>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+
+    <!-- Скрипт для сохранения позиции прокрутки -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var scrollpos = localStorage.getItem('scrollpos');
+            if (scrollpos) window.scrollTo(0, scrollpos);
+        });
+
+        window.onbeforeunload = function() {
+            localStorage.setItem('scrollpos', window.pageYOffset);
+        };
+    </script>
+</body>
+</html>

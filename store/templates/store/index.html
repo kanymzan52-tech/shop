@@ -1,0 +1,173 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Главная — Литературный уголок{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- Левая колонка: Категории -->
+    <div class="col-12 col-md-3">
+        <h6 class="text-uppercase fw-bold mb-3" style="color: #d1a8a8; letter-spacing: 0.5px;">Категории книг</h6>
+        <div class="d-flex flex-column gap-2">
+            <a href="{% url 'index' %}" class="custom-nav-link text-white fw-bold">Все книги</a>
+            {% for cat in categories %}
+                <a href="{% url 'category_detail' cat.slug %}" class="custom-nav-link">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Правая колонка: Список книг -->
+    <div class="col-12 col-md-9">
+        <h6 class="text-uppercase fw-bold mb-3 text-white" style="letter-spacing: 0.5px;">
+            {% if request.GET.q %}
+                Результаты поиска по запросу: "{{ request.GET.q }}"
+            {% else %}
+                Книги для вас
+            {% endif %}
+        </h6>
+
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3">
+            {% for product in products %}
+                <div class="col">
+                    <div class="card custom-book-card h-100 position-relative border-0">
+
+                        <!-- Сердечко Избранного (без перезагрузки) -->
+                        <a href="{% url 'toggle_favorite' product.id %}"
+                           class="btn-favorite js-favorite-btn position-absolute d-flex align-items-center justify-content-center shadow-sm"
+                           data-id="{{ product.id }}"
+                           title="Избранное">
+                            {% if product.id in favorites %}
+                                <i class="bi bi-heart-fill text-danger fs-5"></i>
+                            {% else %}
+                                <i class="bi bi-heart text-secondary fs-5"></i>
+                            {% endif %}
+                        </a>
+
+                        <!-- Обложка книги -->
+                        <a href="{% url 'product_detail' product.slug %}" class="d-block text-center mb-2">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="book-cover img-fluid" alt="{{ product.title }}">
+                            {% else %}
+                                <div class="book-cover-placeholder d-flex align-items-center justify-content-center text-white-50">
+                                    Нет обложки
+                                </div>
+                            {% endif %}
+                        </a>
+
+                        <!-- Информация о книге -->
+                        <div class="card-body p-0 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-1 book-title">{{ product.title }}</h6>
+                                <small class="book-author d-block mb-2">{{ product.author }}</small>
+                            </div>
+
+                            <div>
+                                <div class="price-block">
+                                    {% if product.discount > 0 %}
+                                        <!-- Если есть скидка -->
+                                        <span class="old-price" style="text-decoration: line-through; opacity: 0.6;">{{ product.price }} сом</span>
+                                        <span class="new-price" style="font-weight: bold;">{{ product.get_discounted_price }} сом</span>
+                                    {% else %}
+                                        <!-- Если скидки нет -->
+                                        <span class="price" style="font-weight: bold;">{{ product.price }} сом</span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Форма корзины (без перезагрузки) -->
+                                <form action="{% url 'cart_add' product.id %}" method="post" class="js-cart-form m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-buy w-100">В КОРЗИНУ</button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-white-50 fs-6">Книги не найдены.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- AJAX скрипт для мгновенного обновления без перезагрузки страницы -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // 1. Добавление в КОРЗИНУ без перезагрузки
+    document.querySelectorAll('.js-cart-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            const originalText = btn.innerText;
+
+            fetch(this.action, {
+                method: 'POST',
+                body: new FormData(this),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Обновляем кнопку
+                    btn.innerText = "ДОБАВЛЕНО!";
+                    btn.style.backgroundColor = "#2b8c32";
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                        btn.style.backgroundColor = "";
+                    }, 1500);
+
+                    // Обновляем счетчик в шапке
+                    const cartBadge = document.getElementById('cart-badge');
+                    if (cartBadge) {
+                        cartBadge.textContent = data.cart_count;
+                        cartBadge.classList.remove('d-none');
+                    }
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    });
+
+    // 2. Избранное (СЕРДЕЧКО) без перезагрузки
+    document.querySelectorAll('.js-favorite-btn').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const icon = this.querySelector('i');
+
+            fetch(this.href, {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    if (data.is_favorite) {
+                        icon.className = 'bi bi-heart-fill text-danger fs-5';
+                    } else {
+                        icon.className = 'bi bi-heart text-secondary fs-5';
+                    }
+
+                    // Обновляем счетчик Избранного в шапке
+                    const favBadge = document.getElementById('favorite-badge');
+                    if (favBadge) {
+                        favBadge.textContent = data.favorites_count;
+                        if (data.favorites_count > 0) {
+                            favBadge.classList.remove('d-none');
+                        } else {
+                            favBadge.classList.add('d-none');
+                        }
+                    }
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    });
+
+});
+</script>
+{% endblock %}

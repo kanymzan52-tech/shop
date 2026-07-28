@@ -1,0 +1,63 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Корзина — Литературный уголок{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <h2 class="text-white fw-bold mb-4">Ваша корзина 🛒</h2>
+
+    {% if cart_items %}
+        <div class="row g-4">
+            <!-- Список товаров -->
+            <div class="col-12 col-lg-8">
+                <div class="d-flex flex-column gap-3">
+                    {% for item in cart_items %}
+                        <div class="card bg-white rounded-3 p-3 d-flex flex-row align-items-center justify-content-between shadow-sm">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" style="width: 60px; height: 80px; object-fit: contain;">
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-1">{{ item.product.title }}</h6>
+                                    <small class="text-muted d-block">{{ item.product.author }}</small>
+
+                                    <!-- Цена за 1 шт со скидкой -->
+                                    {% if item.product.discount > 0 %}
+                                        <small class="text-dark fw-bold">
+                                            <span style="text-decoration: line-through; opacity: 0.6; font-weight: normal;">{{ item.product.price }} сом</span>
+                                            <span class="text-danger">{{ item.item_price }} сом</span> x {{ item.quantity }} шт.
+                                        </small>
+                                    {% else %}
+                                        <small class="text-dark fw-bold">{{ item.item_price }} сом x {{ item.quantity }} шт.</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-bold text-dark fs-6">{{ item.total_price }} сом</span>
+                                <a href="{% url 'cart_remove' item.product.id %}" class="btn btn-outline-danger btn-sm rounded-circle" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Итоговый блок -->
+            <div class="col-12 col-lg-4">
+                <div class="card bg-white p-3 rounded-3 shadow-sm">
+                    <h5 class="fw-bold text-dark mb-3">Итого:</h5>
+                    <div class="d-flex justify-content-between fs-5 fw-bold text-dark mb-3">
+                        <span>Сумма:</span>
+                        <span>{{ total_price }} сом</span>
+                    </div>
+                    <button class="btn btn-buy w-100 py-2 fw-bold text-uppercase">Оформить заказ</button>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-white-50 fs-5">Корзина пока пуста. <a href="{% url 'index' %}" class="text-white text-decoration-underline">Перейти в каталог</a></p>
+    {% endif %}
+</div>
+{% endblock %}

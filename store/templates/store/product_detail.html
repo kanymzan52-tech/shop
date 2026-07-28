@@ -1,0 +1,104 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.title }} — BookStore{% endblock %}
+
+{% block content %}
+<div class="row mt-4 mb-5">
+    <!-- Обложка книги -->
+    <div class="col-md-4 mb-4 text-center">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded shadow border border-secondary" style="max-height: 400px; object-fit: contain;" alt="{{ product.title }}">
+        {% else %}
+            <div class="bg-secondary text-center py-5 rounded">Нет обложки</div>
+        {% endif %}
+    </div>
+
+    <!-- Информация о книге -->
+    <div class="col-md-8">
+        <h1 class="fw-bold text-info">{{ product.title }}</h1>
+        <h4 class="text-light mb-3">Автор: {{ product.author }}</h4>
+        <p class="badge bg-primary fs-6">{{ product.category.name }}</p>
+
+        <!-- Цена и Акция -->
+        <div class="my-3">
+            {% if product.discount > 0 %}
+                <span class="fs-3 fw-bold text-warning me-2">{{ product.get_discounted_price }} сом</span>
+                <span class="text-decoration-line-through text-muted fs-5">{{ product.price }} сом</span>
+                <span class="badge bg-danger ms-2">-{{ product.discount }}%</span>
+            {% else %}
+                <span class="fs-3 fw-bold text-warning">{{ product.price }} сом</span>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <h5>Описание</h5>
+            <p class="text-light">{{ product.description|linebreaks }}</p>
+        </div>
+
+        <!-- Кнопки: В корзину и Сердечко -->
+        <div class="d-flex gap-3 align-items-center mb-5">
+            <a href="{% url 'cart_add' product.id %}" class="btn btn-info btn-lg fw-bold shadow">
+                <i class="bi bi-cart-plus"></i> Добавить в корзину
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'toggle_favorite' product.id %}" class="btn btn-outline-danger btn-lg">
+                    {% if is_favorite %}
+                        ❤️ В избранном
+                    {% else %}
+                        🤍 В избранное
+                    {% endif %}
+                </a>
+            {% endif %}
+        </div>
+
+        <hr class="border-secondary my-4">
+
+        <!-- Секция Отзывов -->
+        <h3>Отзывы и Оценки ⭐</h3>
+
+        <!-- Форма добавления отзыва -->
+        {% if user.is_authenticated %}
+            <form method="post" class="bg-secondary p-3 rounded mb-4">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <label class="form-label">Ваша оценка:</label>
+                    <select name="rating" class="form-select bg-dark text-light border-secondary" style="width: 150px;">
+                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                        <option value="3">⭐⭐⭐ (3)</option>
+                        <option value="2">⭐⭐ (2)</option>
+                        <option value="1">⭐ (1)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <textarea name="text" class="form-control bg-dark text-light border-secondary" rows="3" placeholder="Оставьте ваш отзыв о книге..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-info btn-sm">Оставить отзыв</button>
+            </form>
+        {% else %}
+            <p class="text-muted">Чтобы оставить отзыв, войдите на сайт.</p>
+        {% endif %}
+
+        <!-- Список отзывов -->
+        <div class="mt-3">
+            {% for review in reviews %}
+                <div class="card bg-dark text-light mb-3 border-secondary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="fw-bold text-info mb-1">{{ review.user.username }}</h6>
+                            <span class="text-warning">
+                                {% if review.rating == 5 %}⭐⭐⭐⭐⭐{% elif review.rating == 4 %}⭐⭐⭐⭐{% elif review.rating == 3 %}⭐⭐⭐{% elif review.rating == 2 %}⭐⭐{% else %}⭐{% endif %}
+                            </span>
+                        </div>
+                        <p class="mb-1">{{ review.text }}</p>
+                        <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                </div>
+            {% empty %}
+               <p class="text-white-50">Отзывов пока нет. Будьте первым!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

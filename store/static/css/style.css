@@ -1,0 +1,269 @@
+/* ==========================================
+   1. ОБЩИЕ СТИЛИ
+   ========================================== */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background-color: #3b1717 !important;
+    color: #ffffff !important;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+.site-wrapper {
+    background-color: #3b1717;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 40px !important;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   2. ШАПКА И НАВИГАЦИЯ
+   ========================================== */
+.custom-header {
+    background-color: #8c3226;
+    border-radius: 20px;
+    padding: 20px 30px;
+    margin-bottom: 30px;
+}
+
+.custom-nav-link {
+    color: #e2c0be !important;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.custom-nav-link:hover {
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   3. КАРТОЧКА КНИГИ (УМЕНЬШЕННАЯ И КОМПАКТНАЯ)
+   ========================================== */
+.card,
+.custom-book-card {
+    background-color: #2b1215 !important;
+    color: #ffffff !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(140, 50, 38, 0.3) !important;
+    padding: 10px !important; /* Уменьшили внутренний отступ */
+    padding-bottom: 6px !important;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.custom-book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Уменьшенная обложка книги */
+.book-cover {
+    height: 180px !important; /* Уменьшили высоту обложки */
+    object-fit: cover;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.book-cover-placeholder {
+    height: 180px !important;
+    background-color: #1e0a0c;
+    border-radius: 8px;
+}
+
+.card-body, .card-footer {
+    background-color: #2b1215 !important;
+    color: #ffffff !important;
+    padding: 4px 0 0 0 !important;
+}
+
+/* Название книги и автор */
+.card-title, .custom-book-card h6, .book-title {
+    color: #ffffff !important;
+    margin-bottom: 2px;
+    font-size: 0.9rem !important; /* Чуть уменьшили шрифт заголовка */
+    font-weight: 600;
+}
+
+.text-muted, .text-secondary, .book-author, .card-body small {
+    color: #d1a8a8 !important;
+    font-size: 0.78rem !important;
+}
+
+.book-price {
+    color: #e2c0be !important;
+    font-size: 0.95rem !important;
+    font-weight: bold;
+}
+
+/* ==========================================
+   4. СЕРДЕЧКО И КНОПКИ
+   ========================================== */
+
+/* УВЕЛИЧЕННОЕ СЕРДЕЧКО */
+.btn-favorite {
+    top: 8px;
+    right: 8px;
+    width: 42px !important; /* Увеличена ширина */
+    height: 42px !important; /* Увеличена высота */
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.95);
+    z-index: 10;
+    text-decoration: none;
+    transition: transform 0.2s;
+}
+
+.btn-favorite:hover {
+    transform: scale(1.12);
+}
+
+/* Кнопка "В КОРЗИНУ" */
+.btn-buy {
+    background-color: #61221a !important;
+    color: #ffffff !important;
+    font-weight: bold;
+    border: 1px solid #8c3226 !important;
+    border-radius: 8px !important;
+    width: 100%;
+    padding: 6px !important;
+    font-size: 0.78rem !important;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-buy:hover {
+    background-color: #7d2a20 !important;
+}
+
+/* Кнопка "Подробнее / Инфо" */
+.btn-details {
+    color: #e2c0be !important;
+    border: 1px solid #8c3226 !important;
+    background-color: transparent !important;
+    border-radius: 16px !important;
+    padding: 2px 8px !important;
+    font-size: 0.75rem !important;
+    text-decoration: none;
+}
+
+/* ==========================================
+   ИСПРАВЛЕНИЕ ТЕКСТА В КОРЗИНЕ (CART.HTML)
+   ========================================== */
+
+/* 1. Названия книг в корзине */
+.cart-item h5,
+.cart-item h6,
+.cart-item a,
+div[class*="cart"] h5,
+div[class*="cart"] h6 {
+    color: #ffffff !important; /* Чёткий белый цвет */
+    font-weight: 600;
+}
+
+/* 2. Имя автора и подсчёт (например, "800.00 сом x 1 шт.") */
+.cart-item .text-muted,
+.cart-item small,
+div[class*="cart"] .text-muted,
+div[class*="cart"] small {
+    color: #cd7373 !important; /* Мягкий светлый розово-серый */
+}
+
+/* 3. Цены предметов и общая сумма */
+.cart-item .fw-bold,
+div[class*="cart"] .fw-bold,
+.cart-total,
+div[class*="cart"] span {
+    color: #e2c0be !important; /* Светлый бежево-розовый */
+}
+
+/* 4. Блок "Итого / Сумма" справа */
+.card-body,
+.border-0 {
+    color: #ffffff !important;
+}
+
+/* 5. Иконка мусорного бака (удаление) */
+.btn-outline-danger,
+a[href*="cart_remove"] {
+    color: #ff6b6b !important;
+    border-color: #ff6b6b !important;
+}
+
+.btn-outline-danger:hover,
+a[href*="cart_remove"]:hover {
+    background-color: #ff6b6b !important;
+    color: #ffffff !important;
+}
+
+
+/* ==========================================
+   ИСПРАВЛЕНИЕ ВИДИМОСТИ В КОРЗИНЕ (CART.HTML)
+   ========================================== */
+
+/* 1. Все карточки и контейнеры в корзине */
+div[class*="col"] > div,
+.card,
+.card-body {
+    background-color: #2b1215 !important; /* Единый тёмно-бордовый фон */
+    border-radius: 16px !important;
+}
+
+/* 2. Названия книг, заголовки "Итого" и "Сумма" */
+h1, h2, h3, h4, h5, h6,
+.fw-bold,
+.text-dark,
+div[class*="cart"] * {
+    color: #ffffff !important; /* Яркий белый цвет для всех заголовков */
+}
+
+/* 3. Автор, подробности (например, "480.00 сом x 2 шт.") */
+.text-muted,
+.text-secondary,
+small {
+    color: #d1a8a8 !important; /* Светлый розово-серый */
+}
+
+/* 4. Цены товаров и итоговая сумма ("1760.00 сом") */
+.text-primary,
+.text-info,
+span.fw-bold,
+div[class*="cart"] span {
+    color: #e2c0be !important; /* Светло-бежевый оттенок */
+}
+
+/* 5. Кнопка "ОФОРМИТЬ ЗАКАЗ" */
+.btn-primary,
+.btn-success,
+a[href*="checkout"],
+button[type="submit"] {
+    background-color: #8c3226 !important;
+    border: 1px solid #a83d30 !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    font-weight: bold !important;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background-color: #a83d30 !important;
+}
+
+/* 6. Кнопка удаления (мусорное ведро) */
+.btn-outline-danger,
+a[href*="cart_remove"] {
+    color: #ff6b6b !important;
+    border-color: #ff6b6b !important;
+    background: transparent !important;
+}
+
+.btn-outline-danger:hover,
+a[href*="cart_remove"]:hover {
+    background-color: #ff6b6b !important;
+    color: #ffffff !important;
+}

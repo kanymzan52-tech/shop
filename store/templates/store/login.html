@@ -1,0 +1,21 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Вход — BookStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card bg-secondary text-light p-4 shadow border-0">
+            <h3 class="mb-4 text-center text-info">Вход в аккаунт</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-info w-100 fw-bold mt-3">Войти</button>
+            </form>
+            <div class="text-center mt-3">
+                <small>Нет аккаунта? <a href="{% url 'register' %}" class="text-info">Зарегистрироваться</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

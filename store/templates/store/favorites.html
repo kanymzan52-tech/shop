@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Избранное — Литературный уголок{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <h2 class="text-white fw-bold mb-4">Избранные книги ❤️</h2>
+
+    {% if products %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            {% for product in products %}
+                <div class="col">
+                    <div class="card custom-book-card h-100 position-relative shadow-sm">
+
+                        <!-- Сердечко для удаления из избранного -->
+                        <a href="{% url 'toggle_favorite' product.id %}"
+                           class="btn btn-light rounded-circle p-0 position-absolute d-flex align-items-center justify-content-center shadow-sm"
+                           style="top: 15px; right: 15px; width: 34px; height: 34px; z-index: 10;"
+                           title="Удалить из избранного">
+                            <i class="bi bi-heart-fill text-danger fs-6"></i>
+                        </a>
+
+                        <!-- Обложка -->
+                        <a href="{% url 'product_detail' product.slug %}" class="d-block mt-1">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="w-100 rounded-3" alt="{{ product.title }}" style="height: 220px; object-fit: contain; background-color: #f5f5f0;">
+                            {% else %}
+                                <div class="w-100 rounded-3 d-flex align-items-center justify-content-center bg-secondary text-white" style="height: 220px;">
+                                    Нет обложки
+                                </div>
+                            {% endif %}
+                        </a>
+
+                        <!-- Информация -->
+                        <div class="card-body p-2 d-flex flex-column justify-content-between mt-2">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-dark fs-6">{{ product.title }}</h6>
+                                <small class="text-muted d-block mb-2">{{ product.author }}</small>
+                            </div>
+
+                            <div>
+                                <div class="fw-bold fs-6 mb-2 text-dark">{{ product.price }} сом</div>
+                                <a href="{% url 'cart_add' product.id %}" class="btn btn-buy w-100">В КОРЗИНУ</a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-white-50 fs-5">В избранном пока ничего нет. <a href="{% url 'index' %}" class="text-white text-decoration-underline">Перейти в каталог</a></p>
+    {% endif %}
+</div>
+{% endblock %}
