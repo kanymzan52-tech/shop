@@ -52,7 +52,13 @@
                         <span>Сумма:</span>
                         <span>{{ total_price }} сом</span>
                     </div>
-                    <button class="btn btn-buy w-100 py-2 fw-bold text-uppercase">Оформить заказ</button>
+
+                    <form method="post" action="#" id="checkout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-buy w-100 py-2 fw-bold text-uppercase">
+                            Оформить заказ
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -60,4 +66,4 @@
         <p class="text-white-50 fs-5">Корзина пока пуста. <a href="{% url 'index' %}" class="text-white text-decoration-underline">Перейти в каталог</a></p>
     {% endif %}
 </div>
-{% endblock %}
+{% endblock %}  
